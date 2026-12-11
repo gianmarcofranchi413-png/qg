@@ -81,7 +81,7 @@ function dayPanel() {
         ev.editable ? btn('Modifica', () => eventDialog(ev, selected), 'linkbtn') : null)),
       ...ds.map((it) => el('li', { class: 'due' }, el('time', {}, it.status === 'paid' ? 'Scadenza pagata' : 'Scadenza'), el('span', { class: 'ev-t' }, `${it.name}, ${(it.cents / 100).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' })}`), el('a', { class: 's blk', href: './scadenze.html' }, 'Vai alle scadenze'))))
       : el('p', { class: 'empty' }, 'Niente in programma.'),
-    A.configured || globalThis.QG_LOCAL ? null : el('p', { class: 'sub mt' }, 'Il calendario non è collegato. ', el('a', { href: './impostazioni.html#calendario' }, 'Collegalo nelle Impostazioni'), '.'),
+    A.configured ? null : el('p', { class: 'sub mt' }, 'Il calendario non è collegato. ', el('a', { href: './impostazioni.html#calendario' }, 'Collegalo nelle Impostazioni'), '.'),
     A.error ? el('p', { class: 'error mt' }, A.error) : null);
 }
 

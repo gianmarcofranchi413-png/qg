@@ -280,7 +280,7 @@ function minutesLabel(min) {
 // il prossimo impegno di oggi (o di domani, se oggi è finito)
 function paintNext(a) {
   const box = $('dc-next');
-  if (!a?.configured || a.error || !a.days?.length) { box.replaceChildren(globalThis.QG_LOCAL ? '' : 'Collega il calendario per vedere qui il prossimo impegno.'); return; }
+  if (!a?.configured || a.error || !a.days?.length) { box.replaceChildren('Collega il calendario per vedere qui il prossimo impegno.'); return; }
   const now = new Date();
   const hhmm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
   const timed = (d) => d.events.filter((e) => !e.allDay && e.time);

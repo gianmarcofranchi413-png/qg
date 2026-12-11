@@ -27,6 +27,13 @@ async function giveFile(bytes, name, type) {
 
 const stamp = () => new Date().toISOString().slice(0, 10);
 
+// collegamento a Google: sul PC è un link al server, qui lo fa boot.js direttamente con Google
+document.addEventListener('click', (e) => {
+  if (!e.target.closest?.('a[href*="api/google/connect"]')) return;
+  e.preventDefault();
+  P.googleConnect().catch((err) => msg(err.message));
+});
+
 // export CSV: è un link, quindi non passa da fetch; lo si genera qui
 document.addEventListener('click', async (e) => {
   const a = e.target.closest?.('a[href*="api/export.csv"]');

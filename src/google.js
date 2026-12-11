@@ -24,7 +24,8 @@ const RECONNECT = 'Google ha revocato l\'accesso: ricollega il calendario dalle 
 // ---------- configurazione ----------
 const clientId = () => process.env.GOOGLE_CLIENT_ID || '';
 const clientSecret = () => process.env.GOOGLE_CLIENT_SECRET || '';
-export const googleConfigured = () => !!(clientId() && clientSecret());
+// sul telefono (versione iPhone) il token arriva direttamente dal browser: basta l'ID del client
+export const googleConfigured = () => !!(clientId() && (clientSecret() || globalThis.QG_LOCAL));
 export const redirectUri = () =>
   process.env.GOOGLE_REDIRECT_URI || `http://localhost:${process.env.PORT || 3000}/api/google/callback`;
 
@@ -50,7 +51,7 @@ export async function disconnectGoogle(userId) {
     await fetch(REVOKE_URL, {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ token: r.refresh_token }),
+      body: new URLSearchParams({ token: globalThis.QG_LOCAL ? r.access_token ?? '' : r.refresh_token }),
       signal: AbortSignal.timeout(5000),
     }).catch(() => {});
   }
@@ -154,6 +155,8 @@ async function accessToken(userId) {
   if (!r) throw new GoogleError('Google Calendar non è collegato', { status: 409 });
   if (r.broken) throw new GoogleError(RECONNECT, { status: 409, needsReconnect: true });
   if (r.access_token && r.expires_at > Date.now() + 60_000) return r.access_token;
+  // sul telefono non c'è un refresh token: il token si rinnova riaprendo il collegamento (vedi phone/boot.js)
+  if (globalThis.QG_LOCAL) throw new GoogleError('Accesso a Google scaduto: ricollega il calendario dalle impostazioni', { status: 409, needsReconnect: true });
   return refreshAccess(userId, r);
 }
 

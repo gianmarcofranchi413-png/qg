@@ -48,6 +48,7 @@
     ({ appApi } = await import(`${BASE}src/routes.js`));
     if (!globalThis.__QG_DB_BYTES) await save();
     navigator.storage?.persist?.().catch(() => {});
+    if (oauthBack) await finishGoogle(oauthBack);
   })();
   ready.catch((e) => console.error('[QG]', e));
 
@@ -66,6 +67,76 @@
   }
 
   const user = () => store.prepare('SELECT id, username, telegram_chat_id FROM users ORDER BY id LIMIT 1').get();
+
+  // ---------- Google Calendar dal telefono ----------
+  // Senza server non si può tenere un refresh token (servirebbe il segreto del client): Google dà al browser
+  // un token valido un'ora (flusso "implicit"). Quando scade, alla prima richiesta del calendario si riapre
+  // il collegamento con prompt=none: se sei già entrato in Google torna subito indietro, senza chiedere niente.
+  const GOOGLE_CLIENT_ID = "164405744179-9hkggolrpl8vjc8erhrf07d99tf0q6nr.apps.googleusercontent.com";
+  const OAUTH_KEY = 'qg-google-oauth';
+  const REDIRECT = `${BASE}oggi.html`;
+  if (GOOGLE_CLIENT_ID && !GOOGLE_CLIENT_ID.startsWith('__')) globalThis.process.env.GOOGLE_CLIENT_ID = GOOGLE_CLIENT_ID;
+  const ls = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* facoltativo */ } } };
+
+  function googleAuth({ silent, back, email }) {
+    const state = crypto.randomUUID();
+    ls.set(OAUTH_KEY, { state, silent, back, at: Date.now() });
+    const u = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+    u.search = new URLSearchParams({
+      client_id: GOOGLE_CLIENT_ID, redirect_uri: REDIRECT, response_type: 'token', state,
+      scope: 'https://www.googleapis.com/auth/calendar.events email', include_granted_scopes: 'true',
+      prompt: silent ? 'none' : 'select_account', ...(email ? { login_hint: email } : {}),
+    }).toString();
+    location.replace(u.toString());
+  }
+
+  // ritorno da Google: #access_token=… oppure #error=…
+  const oauthBack = (() => {
+    const h = new URLSearchParams(location.hash.slice(1));
+    const pending = ls.get(OAUTH_KEY);
+    if (!h.get('state') || !pending || h.get('state') !== pending.state) return null;
+    localStorage.removeItem(OAUTH_KEY);
+    history.replaceState(null, '', location.pathname);
+    document.documentElement.style.visibility = 'hidden';   // la pagina sta per cambiare
+    return { params: h, ...pending };
+  })();
+
+  async function finishGoogle({ params, silent, back }) {
+    const u = user();
+    const to = (result) => location.replace(silent ? back : `${BASE}impostazioni.html?google=${result}`);
+    const token = params.get('access_token');
+    if (!token) {
+      // prompt=none non basta (non sei entrato in Google su questo iPhone): serve ricollegare a mano
+      if (silent) { store.prepare('UPDATE google_accounts SET broken = 1 WHERE user_id = ?').run(u.id); await save(); }
+      return to(params.get('error') === 'access_denied' ? 'denied' : 'error');
+    }
+    if (!String(params.get('scope') ?? '').split(' ').includes('https://www.googleapis.com/auth/calendar.events')) return to('rejected');
+    const old = store.prepare('SELECT email FROM google_accounts WHERE user_id = ?').get(u.id);
+    let email = old?.email ?? null;
+    if (!silent) {
+      email = await realFetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { authorization: `Bearer ${token}` } })
+        .then((r) => r.json()).then((j) => j.email ?? null).catch(() => email);
+    }
+    store.prepare(
+      `INSERT INTO google_accounts (user_id, email, refresh_token, access_token, expires_at, broken) VALUES (?, ?, '', ?, ?, 0)
+       ON CONFLICT(user_id) DO UPDATE SET email = excluded.email, access_token = excluded.access_token, expires_at = excluded.expires_at, broken = 0`
+    ).run(u.id, email, token, Date.now() + Number(params.get('expires_in') || 3600) * 1000);
+    await save();
+    to('ok');
+  }
+
+  // prima di leggere o modificare il calendario: se il token è scaduto lo si rinnova (al massimo un tentativo ogni 5 minuti)
+  function googleNeedsRenewal(path) {
+    if (!/^\/api\/(agenda|events)/.test(path)) return false;
+    const g = store.prepare('SELECT * FROM google_accounts WHERE user_id = ?').get(user().id);
+    if (!g || g.broken || g.expires_at > Date.now() + 60_000) return false;
+    const last = ls.get('qg-google-renew') ?? 0;
+    if (Date.now() - last < 5 * 60_000) return false;
+    ls.set('qg-google-renew', Date.now());
+    googleAuth({ silent: true, back: location.href, email: g.email });
+    return true;
+  }
   const jsonResponse = (status, data) =>
     new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
 
@@ -73,6 +144,7 @@
     await ready;
     await sync();
     if (url.pathname === '/api/login' || url.pathname === '/api/logout') return jsonResponse(200, { ok: true });
+    if (oauthBack || googleNeedsRenewal(url.pathname)) return new Promise(() => {});   // si sta andando su Google
     let r;
     try {
       r = await appApi(user(), method, url, async () => {
@@ -108,6 +180,11 @@
   // ---------- per la pagina Impostazioni: backup e importazione ----------
   globalThis.QG_PHONE = {
     ready,
+    async googleConnect() {
+      await ready;
+      if (!process.env.GOOGLE_CLIENT_ID) throw new Error('Google non è configurato in questa versione dell\'app');
+      googleAuth({ silent: false, back: `${BASE}impostazioni.html` });
+    },
     async exportDb() { await ready; await sync(); return store.export(); },
     async importDb(bytes) {
       await ready;
