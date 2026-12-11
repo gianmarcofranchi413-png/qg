@@ -1,0 +1,52 @@
+/* Pagina Impostazioni: indice a sinistra, sezioni a destra. */
+.set { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 16px; align-items: start; }
+.toc { position: sticky; top: 12px; display: grid; gap: 2px; font-size: 14px; }
+.toc a { padding: 7px 10px; border-radius: 8px; color: var(--ink-2); text-decoration: none; }
+.toc a:hover { background: var(--surface); color: var(--ink); }
+section[id], form[id] { scroll-margin-top: 12px; }
+
+.catblock { padding: 14px 0; border-top: 1px solid var(--line); }
+.catblock:first-child { border-top: 0; padding-top: 6px; }
+.cat-hd { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.cat-hd h3 { font-size: 15px; font-weight: 700; }
+.cat-hd .bud { margin-left: auto; font-size: 12px; color: var(--ink-2); }
+.cat-hd .linkbtn { font-size: 12px; }
+.kw { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.kw .pl {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13px; background: var(--surface-2);
+  border-radius: 6px; padding: 3px 4px 3px 9px; border: 1px solid transparent;
+}
+.kw .pl small { color: var(--ink-3); font-size: 11px; }
+.kw .pl select { width: auto; padding: 1px 4px; font-size: 12px; border-color: transparent; background: transparent; color: var(--ink-2); max-width: 26px; cursor: pointer; }
+.kw .pl select:hover, .kw .pl select:focus { max-width: none; border-color: var(--line); background: var(--surface); }
+.kw .pl button { border: 0; background: none; color: var(--ink-3); cursor: pointer; font-size: 15px; line-height: 1; padding: 0 3px; border-radius: 4px; }
+.kw .pl button:hover { color: var(--bad); background: var(--surface); }
+.kw form { display: inline-flex; }
+.kw form input { width: 120px; padding: 3px 8px; font-size: 13px; border-style: dashed; }
+
+.unassigned { background: color-mix(in oklab, var(--oro) 16%, var(--surface)); border: 1px solid color-mix(in oklab, var(--oro) 55%, var(--surface)); border-radius: 10px; padding: 12px; margin: 12px 0 4px; }
+.unassigned h3 { font-size: 14px; font-weight: 700; }
+.unassigned .kw .pl { background: var(--surface); border-color: var(--line); padding: 3px 4px 3px 9px; }
+.unassigned .kw .pl select { max-width: none; border-color: var(--line); background: var(--surface); color: var(--ink); }
+
+.settings { display: grid; gap: 12px; }
+.settings fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 10px; margin: 0; min-width: 0; }
+.settings legend { padding: 0 6px; font-weight: 600; font-size: 14px; }
+.settings label { display: grid; gap: 4px; font-size: 14px; }
+.settings label.check { display: flex; gap: 8px; align-items: center; }
+.settings label.check input { width: 18px; height: 18px; padding: 0; accent-color: var(--navy); }
+.settings p { margin: 0; }
+.settings .panel-head { margin-bottom: 0; }
+.hint { font-size: 13px; }
+.row-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.dialog-actions { display: flex; gap: 8px; align-items: center; }
+.dialog-actions .sp { flex: 1; }
+
+@media (max-width: 760px) {
+  .set { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; display: flex; flex-wrap: wrap; }
+}
+.mt { margin-top: 10px; }
+.f-inline { display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }
+.f-inline input { width: 180px; color: var(--ink); }
+.row-btns { align-items: end; }

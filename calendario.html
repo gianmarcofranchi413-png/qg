@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Calendario · QG</title>
+  <link rel="icon" href="./icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <meta name="theme-color" content="#0f2a33">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="QG">
+  <link rel="preload" href="./fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <script type="importmap">{"imports":{"node:sqlite":"./shim/sqlite.js","node:crypto":"./shim/node.js","node:net":"./shim/node.js","node:dns/promises":"./shim/node.js","node:fs":"./shim/node.js","node:path":"./shim/node.js","node:os":"./shim/node.js"}}</script>
+  <script src="./boot.js"></script>
+  <link rel="stylesheet" href="./phone.css">
+  <script src="./theme.js"></script>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./pages.css">
+</head>
+<body>
+  <a class="skip" href="#main">Vai ai contenuti</a>
+  <header class="qg-head" id="qg-head"></header>
+  <main class="wrap" id="main"></main>
+  <script type="module" src="./calendario.js"></script>
+  <script type="module" src="./phone.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+/* Barre stile gioco: solo in Pocket e obiettivi e in Risparmi. Oro su indaco, livelli in carattere pixel. */
+.px { font-family: "Silkscreen", ui-monospace, monospace; font-weight: 400; letter-spacing: .02em; }
+.goals { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.goal { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 16px; position: relative; overflow: hidden; min-width: 0; }
+.goal .gh { display: flex; align-items: center; gap: 10px; }
+.goal h3 { font-size: 16px; font-weight: 700; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.lv { background: var(--indaco); color: var(--oro); border-radius: 6px; padding: 5px 7px 4px; font-size: 12px; line-height: 1; box-shadow: 0 2px 0 #18154f; white-space: nowrap; }
+.amt { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; margin: 8px 0 2px; }
+.amt .big { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+.track {
+  position: relative; height: 22px; border-radius: 6px; background: var(--track); margin-top: 24px;
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, .35);
+}
+.fill {
+  position: absolute; left: 3px; top: 3px; bottom: 3px; border-radius: 3px; max-width: calc(100% - 6px);
+  background: repeating-linear-gradient(90deg, var(--oro) 0 14px, #e0a200 14px 16px);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45); transition: width .6s cubic-bezier(.25, .7, .2, 1);
+}
+.notch { position: absolute; top: -2px; bottom: -2px; width: 2px; background: rgba(255, 255, 255, .35); transform: translateX(-1px); }
+.notch b { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); font-family: "Silkscreen", monospace; font-weight: 400; font-size: 10px; color: var(--ink-3); white-space: nowrap; }
+.notch.on { background: #fff; }
+.notch.on b { color: var(--oro-d); }
+.notch.end { background: none; }
+.notch.end b { left: auto; right: 0; transform: none; }
+.gf { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 13px; color: var(--ink-2); flex-wrap: wrap; }
+.gf b { color: var(--ink); }
+.goal-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+.goal-actions .btn { padding: 4px 10px; font-size: 13px; }
+
+/* obiettivo raggiunto: la scheda diventa indaco, con i coriandoli */
+.goal.won { background: var(--indaco); color: #fff; border-color: var(--indaco); }
+.goal.won h3 { color: #fff; }
+.goal.won .lv { background: var(--oro); color: var(--indaco); box-shadow: 0 2px 0 var(--oro-d); }
+.goal.won .gf, .goal.won .muted { color: #c9c6f2; }
+.goal.won .gf b { color: var(--oro); }
+.goal.won .track { background: #17134f; }
+.goal.won .fill { background: repeating-linear-gradient(90deg, #ffd23f 0 14px, var(--oro) 14px 16px); }
+.goal.won .notch b { color: var(--oro); }
+.goal.won .btn { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .25); color: #fff; }
+.confetti { position: absolute; inset: 0; pointer-events: none; }
+.confetti i { position: absolute; width: 6px; height: 6px; background: var(--oro); }
+.confetti i:nth-child(3n) { background: #7fe0c2; }
+.confetti i:nth-child(4n) { background: #ff7a90; width: 4px; height: 4px; }
+.confetti.burst i { animation: pop 1.4s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes pop {
+  0% { transform: translate(var(--dx), 60px) scale(.2); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .confetti.burst i { animation: none; } .fill { transition: none; } }
+
+/* movimenti sotto le schede */
+.moves { list-style: none; padding: 0; margin: 10px 0 0; font-size: 13px; }
+.moves li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid var(--line); }
+.goal.won .moves li { border-color: rgba(255, 255, 255, .15); }
+.moves .what { color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
+.goal.won .moves .what { color: #c9c6f2; }

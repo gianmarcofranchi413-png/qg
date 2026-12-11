@@ -1,0 +1,16 @@
+/* Versione del telefono: niente bot Telegram, Google Calendar né messaggi automatici, quindi le loro parti si nascondono. */
+.qg-local #telegram,
+.qg-local #calendario,
+.qg-local #messaggi,
+.qg-local .agenda-card,
+.qg-local #ev-add { display: none !important; }
+.qg-local .row-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+/* spazio per la "tacca" e la barra in basso dell'iPhone quando l'app è aperta dalla Home */
+.qg-local body { padding-bottom: env(safe-area-inset-bottom); }
+.qg-local .qg-head { padding-top: env(safe-area-inset-top); }
+.qg-local a[href="#telegram"],
+.qg-local a[href="#calendario"],
+.qg-local a[href="#messaggi"],
+.qg-local .pc-only,
+.qg-local #add-title + .aside,
+.qg-local #rem-form ~ .hint:empty { display: none !important; }

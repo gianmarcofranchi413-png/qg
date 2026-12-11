@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Oggi · QG</title>
+  <link rel="icon" href="./icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <meta name="theme-color" content="#0f2a33">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="QG">
+  <link rel="preload" href="./fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <script type="importmap">{"imports":{"node:sqlite":"./shim/sqlite.js","node:crypto":"./shim/node.js","node:net":"./shim/node.js","node:dns/promises":"./shim/node.js","node:fs":"./shim/node.js","node:path":"./shim/node.js","node:os":"./shim/node.js"}}</script>
+  <script src="./boot.js"></script>
+  <link rel="stylesheet" href="./phone.css">
+  <script src="./theme.js"></script>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./oggi.css">
+</head>
+<body>
+  <a class="skip" href="#main">Vai ai contenuti</a>
+  <header class="qg-head" id="qg-head"></header>
+
+  <p id="msg" class="toast" role="alert" hidden></p>
+
+  <main class="wrap" id="main">
+    <section class="today-hero" aria-label="Oggi">
+      <div class="daycard">
+        <div><p class="dc-week" id="dc-week"></p><h1 id="dc-date"></h1></div>
+        <div class="dc-next" id="dc-next" aria-live="polite"></div>
+      </div>
+      <div class="panel money">
+        <p class="m-label">Patrimonio totale</p>
+        <p class="m-big" id="m-big">–</p>
+        <div class="flow" id="m-parts"></div>
+        <div class="m-foot"><span class="muted" id="m-day"></span><a href="./entrate.html" id="m-today">Entrate e uscite</a></div>
+              </div>
+    </section>
+
+    <div class="planner">
+    <section class="panel agenda-card" aria-labelledby="h-agenda">
+      <div class="panel-head">
+        <h2 id="h-agenda">Agenda · prossimi 7 giorni</h2>
+        <button class="btn small" id="ev-add" type="button" hidden>+ Evento</button>
+      </div>
+      <div id="agenda" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-todo">
+      <h2 id="h-todo">Da fare</h2>
+      <form id="todo-form" class="inline-form">
+        <input name="text" placeholder="Nuova attività" required maxlength="200" aria-label="Nuova attività">
+        <input name="due" type="date" aria-label="Scadenza (facoltativa)">
+        <button class="btn primary" type="submit">Aggiungi</button>
+      </form>
+      <ul id="todos" class="items"></ul>
+      <p id="todos-empty" class="muted" hidden>Niente da fare. 🎉</p>
+      <details id="todos-done-wrap" class="done-wrap" hidden>
+        <summary>Completate di recente</summary>
+        <ul id="todos-done" class="items"></ul>
+      </details>
+    </section>
+
+    <section class="panel" aria-labelledby="h-shop">
+      <h2 id="h-shop">Lista della spesa</h2>
+      <form id="shop-form" class="inline-form">
+        <input name="text" placeholder="Cosa comprare (anche più cose: latte, pane)" required maxlength="400" aria-label="Cosa comprare">
+        <button class="btn primary" type="submit">Aggiungi</button>
+      </form>
+      <ul id="shopping" class="items"></ul>
+      <p id="shop-empty" class="muted" hidden>La lista è vuota.</p>
+      <div class="panel-foot"><button class="btn small" id="shop-clear" type="button" hidden>Rimuovi gli articoli presi</button></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-due">
+      <div class="panel-head"><h2 id="h-due">Scadenze in arrivo</h2><a class="aside" href="./scadenze.html">Tutte</a></div>
+      <ul id="dues" class="items"></ul>
+      <p id="dues-empty" class="muted" hidden>Nessuna scadenza nei prossimi 10 giorni.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="h-rem">
+      <h2 id="h-rem">Promemoria su Telegram</h2>
+      <form id="rem-form" class="inline-form">
+        <input name="text" placeholder="Cosa ricordarti" required maxlength="200" aria-label="Testo del promemoria">
+        <input name="at" type="datetime-local" required aria-label="Quando">
+        <button class="btn primary" type="submit">Aggiungi</button>
+      </form>
+      <ul id="reminders" class="items"></ul>
+      <p id="rem-empty" class="muted" hidden>Nessun promemoria in programma.</p>
+      <p class="muted hint">Anche dal bot: <code>/ricorda domani 18:30 chiamare Anna</code></p>
+    </section>
+    </div>
+  </main>
+
+  
+
+  <dialog id="event-dialog">
+    <form id="event-form" class="settings">
+      <h2 id="ev-heading">Nuovo evento</h2>
+      <label>Titolo <input name="title" required maxlength="200" autocomplete="off"></label>
+      <label>Luogo (facoltativo) <input name="location" maxlength="200" autocomplete="off"></label>
+      <label class="check"><input name="allDay" type="checkbox"> Tutto il giorno</label>
+      <label>Inizio <input name="start" type="datetime-local" required></label>
+      <label>Fine <input name="end" type="datetime-local" required></label>
+      <p id="ev-note" class="muted hint" hidden>Evento ricorrente: la modifica riguarda solo questa occorrenza.</p>
+      <p id="ev-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="btn primary" type="submit">Salva</button>
+        <button class="btn" id="ev-cancel" type="button">Annulla</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="./oggi.js"></script>
+  <script type="module" src="./phone.js"></script>
+</body>
+</html>

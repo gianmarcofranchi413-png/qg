@@ -1,0 +1,98 @@
+/* Pagina "Oggi": giornata, soldi del mese, agenda, to-do, spesa e promemoria. */
+
+.planner { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+
+/* in alto: la giornata (scheda blu notte) e i soldi del mese */
+.today-hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; }
+.daycard {
+  background: var(--navy); color: var(--on-navy); border-radius: var(--r-panel); padding: 20px 20px 18px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: 196px;
+}
+.dc-week { font-size: 14px; color: var(--on-navy-2); }
+.daycard h1 { font-size: clamp(34px, 5vw, 46px); line-height: 1; font-weight: 800; letter-spacing: -.035em; margin-top: 4px; }
+.dc-next { border-top: 1px solid rgba(255, 255, 255, .18); padding-top: 12px; font-size: 13px; color: var(--on-navy-2); }
+.dc-next b { display: block; font-size: 16px; color: var(--on-navy); margin-top: 2px; }
+.money .m-label { font-size: 13px; color: var(--ink-2); }
+.money .m-big { font-size: 32px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+.flow { margin-top: 14px; display: grid; gap: 8px; }
+.flow-row { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 13px; }
+.flow-bar { height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; }
+.flow-bar i { display: block; height: 100%; width: 0; border-radius: 5px; transition: width .4s; }
+.flow-bar i.in { background: var(--in); } .flow-bar i.out { background: var(--out); }
+.flow-row b { font-size: 14px; text-align: right; white-space: nowrap; }
+.m-foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; }
+.m-foot a { color: var(--ink-2); }
+.agenda-card { grid-row: span 2; }
+.panel h2 { margin-bottom: 12px; }
+.hint { font-size: 13px; margin-top: 10px; }
+code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .92em; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; }
+
+/* agenda */
+.day { padding: 10px 0; border-top: 1px solid var(--line); }
+.day:first-child { border-top: 0; padding-top: 0; }
+.day h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.day.today h3 { color: var(--ink); }
+.day-tag { margin-right: 8px; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2); }
+.day.today .day-tag { background: var(--navy); border-color: var(--navy); color: var(--on-navy); }
+.events { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.events li { display: grid; grid-template-columns: 112px 1fr; gap: 10px; align-items: baseline; }
+.ev-time { color: var(--ink-2); font-variant-numeric: tabular-nums; font-size: 13px; }
+.ev-loc { color: var(--ink-2); }
+.none { margin: 0; font-size: 14px; color: var(--ink-3); }
+
+/* moduli e liste */
+.inline-form { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.inline-form input { width: auto; flex: 0 1 auto; }
+.inline-form input[name="text"] { flex: 1 1 180px; }
+.items { list-style: none; margin: 0; padding: 0; }
+.item { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--line); }
+.item:last-child { border-bottom: 0; }
+.item input[type="checkbox"] { width: 18px; height: 18px; padding: 0; accent-color: var(--ink); flex: none; }
+.item-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.item.done .item-text { text-decoration: line-through; color: var(--ink-3); }
+.pill { flex: none; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
+.pill.soon { color: var(--ink); border-color: var(--ink); font-weight: 600; }
+.pill.late { color: var(--bad); border-color: var(--bad); font-weight: 600; }
+.icon-btn { flex: none; width: 28px; height: 28px; border: 0; border-radius: 6px; background: none; color: var(--ink-3); font-size: 18px; line-height: 1; cursor: pointer; }
+.icon-btn:hover { color: var(--bad); background: var(--surface-2); }
+.done-wrap { margin-top: 12px; color: var(--ink-2); }
+.done-wrap summary { cursor: pointer; font-size: 13px; }
+.panel-foot { margin-top: 12px; }
+
+/* impostazioni */
+.settings { display: grid; gap: 14px; }
+.dialog-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.settings fieldset { border: 1px solid var(--line); border-radius: var(--r-panel); padding: 12px; display: grid; gap: 10px; margin: 0; min-width: 0; }
+.settings legend { padding: 0 6px; font-weight: 600; font-size: 14px; }
+.settings label { display: grid; gap: 4px; font-size: 14px; }
+.settings label.check { display: flex; gap: 8px; align-items: center; }
+.settings label.check input { width: 18px; height: 18px; padding: 0; accent-color: var(--ink); }
+.settings p { margin: 0; }
+.settings .btn { justify-self: start; }
+
+@media (max-width: 760px) {
+  .planner { grid-template-columns: minmax(0, 1fr); }
+  .agenda-card { grid-row: auto; }
+  .events li { grid-template-columns: 1fr; gap: 0; }
+  .today-hero { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Google Calendar: azioni sugli eventi, intestazione del pannello, collegamento */
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+a.btn { display: inline-block; text-decoration: none; }
+.settings a.btn { justify-self: start; }
+.events li { grid-template-columns: 112px 1fr auto; }
+.ev-actions { display: inline-flex; gap: 2px; margin: -4px 0; opacity: 0; }
+.events li:hover .ev-actions, .events li:focus-within .ev-actions { opacity: 1; }
+.icon-btn.edit { font-size: 15px; }
+.icon-btn.edit:hover { color: var(--ink); }
+@media (hover: none) { .ev-actions { opacity: 1; } }
+#event-dialog { max-width: 440px; }
+@media (max-width: 760px) {
+  .events li { grid-template-columns: 1fr auto; }
+  .ev-time { grid-column: 1 / -1; }
+}
+
+.m-pots { font-size: 12px; margin-top: 8px; }
+.panel-head .aside { font-size: 13px; color: var(--ink-2); }
+.money .hint-s { font-size: 12px; color: var(--ink-2); margin-top: 4px; }

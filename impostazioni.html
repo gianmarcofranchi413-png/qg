@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Impostazioni · QG</title>
+  <link rel="icon" href="./icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <meta name="theme-color" content="#0f2a33">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="QG">
+  <link rel="preload" href="./fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <script type="importmap">{"imports":{"node:sqlite":"./shim/sqlite.js","node:crypto":"./shim/node.js","node:net":"./shim/node.js","node:dns/promises":"./shim/node.js","node:fs":"./shim/node.js","node:path":"./shim/node.js","node:os":"./shim/node.js"}}</script>
+  <script src="./boot.js"></script>
+  <link rel="stylesheet" href="./phone.css">
+  <script src="./theme.js"></script>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./impostazioni.css">
+</head>
+<body>
+  <a class="skip" href="#main">Vai ai contenuti</a>
+  <header class="qg-head" id="qg-head"></header>
+
+  <main class="wrap" id="main">
+    <div class="intro"><h1>Impostazioni</h1></div>
+    <div class="set">
+      <nav class="toc" aria-label="Sezioni delle impostazioni">
+        <a href="#saldo">Saldo disponibile</a>
+        <a href="#categorie">Categorie e luoghi</a>
+        <a href="#fonti">Fonti delle entrate</a>
+        <a href="#telegram">Telegram</a>
+        <a href="#calendario">Google Calendar</a>
+        <a href="#messaggi">Messaggi automatici</a>
+        <a href="#export">Export e backup</a>
+      </nav>
+
+      <div class="stack">
+        <section class="panel" id="saldo" aria-labelledby="h-saldo">
+          <div class="panel-head"><h2 id="h-saldo">Saldo disponibile</h2></div>
+          <p class="sub">Il disponibile è quello che puoi spendere: soldi sul conto meno quelli messi nei pocket e nei risparmi. Scrivi quanto hai disponibile oggi e da qui in poi lo aggiorno io con entrate, uscite e versamenti.</p>
+          <p class="sub mt" id="saldo-now"></p>
+          <form id="saldo-form" class="row-btns mt">
+            <label class="f-inline">Disponibile oggi (€) <input name="available" inputmode="decimal" placeholder="1240,50" required autocomplete="off"></label>
+            <button class="btn primary" type="submit">Imposta</button>
+          </form>
+        </section>
+
+        <section class="panel" id="categorie" aria-labelledby="h-cat">
+          <div class="panel-head"><h2 id="h-cat">Categorie e luoghi delle uscite</h2><button class="btn small" id="cat-new-out" type="button">Nuova categoria</button></div>
+          <p class="sub">Ogni luogo appartiene a una categoria. Scrivi <b>12 bar</b> e la spesa finisce in Uscite e svago. Spostando un luogo in un'altra categoria si aggiornano anche le spese già registrate lì. Il budget è facoltativo: a 80% e 100% la riga diventa gialla o rossa.</p>
+          <div class="unassigned" id="luoghi" hidden></div>
+          <div id="cats-out"></div>
+        </section>
+
+        <section class="panel" id="fonti" aria-labelledby="h-fonti">
+          <div class="panel-head"><h2 id="h-fonti">Categorie e fonti delle entrate</h2><button class="btn small" id="cat-new-in" type="button">Nuova categoria</button></div>
+          <p class="sub">Come per le uscite: <b>+1500 stipendio</b> finisce in Stipendio, <b>+50 rimborso Luca</b> in Rimborsi.</p>
+          <div id="cats-in"></div>
+        </section>
+
+        <section class="panel" id="telegram" aria-labelledby="h-tg">
+          <div class="panel-head"><h2 id="h-tg">Telegram</h2></div>
+          <div id="tg-body"></div>
+        </section>
+
+        <form id="settings-form" class="stack">
+          <section class="panel settings" id="calendario" aria-labelledby="h-cal">
+            <div class="panel-head"><h2 id="h-cal">Google Calendar</h2></div>
+            <p id="google-status" class="muted"></p>
+            <div class="row-btns">
+              <a class="btn small primary" id="google-connect" href="/api/google/connect" hidden>Collega con Google</a>
+              <button class="btn small" id="google-remove" type="button" hidden>Scollega Google</button>
+            </div>
+            <p class="muted hint">Con il collegamento Google puoi vedere, creare, modificare ed eliminare eventi dalla dashboard e dal bot. Viene usato solo il calendario principale.</p>
+            <fieldset>
+              <legend>In alternativa: indirizzo iCal (sola lettura)</legend>
+              <p id="ical-status" class="muted"></p>
+              <label>Indirizzo segreto in formato iCal
+                <input name="icalUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics">
+              </label>
+              <p class="muted hint">In Google Calendar: Impostazioni → il tuo calendario → Integra calendario → <em>Indirizzo segreto in formato iCal</em>. Chi ha questo indirizzo può leggere il calendario: non condividerlo. Se colleghi anche Google, vale Google.</p>
+              <button class="btn small" id="ical-remove" type="button" hidden>Scollega il calendario</button>
+            </fieldset>
+          </section>
+
+          <section class="panel settings" id="messaggi" aria-labelledby="h-msg">
+            <div class="panel-head"><h2 id="h-msg">Messaggi automatici su Telegram</h2></div>
+            <p id="tg-status" class="muted"></p>
+            <label class="check"><input name="briefingOn" type="checkbox"> Riepilogo del mattino (agenda, attività, spesa)</label>
+            <label>Orario del riepilogo <input name="briefingTime" type="time" required></label>
+            <label class="check"><input name="eveningOn" type="checkbox"> Messaggio della sera alle 21:00 (to-do non fatte, spese del giorno; la domenica il recap della settimana e degli investimenti)</label>
+            <label>Avvisami prima di un evento
+              <select name="eventReminderMin">
+                <option value="0">Mai</option><option value="5">5 minuti prima</option><option value="10">10 minuti prima</option>
+                <option value="15">15 minuti prima</option><option value="30">30 minuti prima</option>
+                <option value="60">1 ora prima</option><option value="120">2 ore prima</option>
+              </select>
+            </label>
+            <div class="row-btns">
+              <button class="btn primary" type="submit">Salva calendario e messaggi</button>
+              <button class="btn small" id="briefing-test" type="button">Invia un riepilogo di prova</button>
+            </div>
+            <p id="settings-error" class="error" role="alert" hidden></p>
+          </section>
+        </form>
+
+        <section class="panel" id="export" aria-labelledby="h-exp">
+          <div class="panel-head"><h2 id="h-exp">Export e backup</h2></div>
+          <p class="sub">Tutte le operazioni in un file che si apre con Excel. Per un backup completo copia la cartella <code>data/</code> del progetto a server spento.</p>
+          <p class="mt"><a class="btn" href="/api/export.csv">Scarica entrate e uscite (CSV)</a></p>
+          <div class="pc-only">
+          <p class="sub mt">Versione per iPhone senza PC acceso: scarica il file per il telefono e importalo nell'app QG dell'iPhone (Impostazioni → Dati sul telefono). Password, Telegram e collegamenti Google non vengono copiati.</p>
+          <p class="mt"><a class="btn" href="/api/phone-export">File per il telefono</a></p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="cat-dialog">
+    <form id="cat-form" class="settings">
+      <h2 id="cat-heading">Nuova categoria</h2>
+      <label>Nome <input name="name" required maxlength="40" autocomplete="off"></label>
+      <label id="budget-wrap">Budget al mese, facoltativo (€) <input name="budget" inputmode="decimal" placeholder="150" autocomplete="off"></label>
+      <p id="cat-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="btn" id="cat-delete" type="button" hidden>Elimina categoria</button>
+        <span class="sp"></span>
+        <button class="btn" id="cat-cancel" type="button">Annulla</button>
+        <button class="btn primary" type="submit">Salva</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="./impostazioni.js"></script>
+  <script type="module" src="./phone.js"></script>
+</body>
+</html>

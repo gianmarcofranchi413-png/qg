@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Entrate e uscite · QG</title>
+  <link rel="icon" href="./icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <meta name="theme-color" content="#0f2a33">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="QG">
+  <link rel="preload" href="./fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <script type="importmap">{"imports":{"node:sqlite":"./shim/sqlite.js","node:crypto":"./shim/node.js","node:net":"./shim/node.js","node:dns/promises":"./shim/node.js","node:fs":"./shim/node.js","node:path":"./shim/node.js","node:os":"./shim/node.js"}}</script>
+  <script src="./boot.js"></script>
+  <link rel="stylesheet" href="./phone.css">
+  <script src="./theme.js"></script>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Vai ai contenuti</a>
+  <header class="qg-head" id="qg-head"></header>
+
+  <main class="wrap" id="main">
+    <div class="intro">
+      <nav class="month-nav" aria-label="Mese">
+        <button class="btn icon" id="prev" type="button" aria-label="Mese precedente">‹</button>
+        <h1 id="month-label" aria-live="polite"></h1>
+        <button class="btn icon" id="next" type="button" aria-label="Mese successivo">›</button>
+      </nav>
+      <div class="tools">
+        <button class="btn" id="today" type="button">Mese corrente</button>
+        <a class="btn" href="/api/export.csv">Esporta CSV</a>
+      </div>
+    </div>
+
+    <section class="panel" aria-label="Il mese in cifre">
+      <div class="figs" id="figs"></div>
+      <p class="figs-note" id="figs-note"></p>
+
+      <div class="pace-wrap">
+        <div class="viz-head">
+          <div>
+            <h2>Uscite accumulate giorno per giorno</h2>
+            <p class="sub" id="pace-sub"></p>
+          </div>
+          <button class="viewtoggle" type="button" data-view="pace" aria-pressed="false">Vedi tabella</button>
+        </div>
+        <ul class="legend" id="pace-legend"></ul>
+        <div class="viz" id="pace"></div>
+        <div class="viz-tbl" id="pace-table" hidden></div>
+      </div>
+    </section>
+
+    <div class="duo">
+      <section class="panel" aria-labelledby="cats-title">
+        <div class="panel-head"><h2 id="cats-title">Uscite per categoria</h2><span class="aside" id="cats-aside"></span></div>
+        <p class="sub" id="cats-sub"></p>
+        <ul class="rows" id="cats"></ul>
+      </section>
+
+      <div class="stack">
+        <section class="panel" aria-labelledby="inc-title">
+          <div class="panel-head"><h2 id="inc-title">Da dove arrivano le entrate</h2></div>
+          <ul class="rows" id="incomes"></ul>
+        </section>
+        <section class="panel" aria-labelledby="places-title">
+          <div class="panel-head"><h2 id="places-title">Dove ho speso</h2><button class="linkbtn" id="places-more" type="button" hidden></button></div>
+          <ul class="rows" id="places"></ul>
+        </section>
+      </div>
+    </div>
+
+    <section class="panel" aria-labelledby="tx-title" id="ops">
+      <div class="panel-head">
+        <h2 id="tx-title">Operazioni</h2>
+        <fieldset class="seg plain" id="kind">
+          <legend class="sr">Mostra</legend>
+          <label><input type="radio" name="kind" value="all" checked><span>Tutte</span></label>
+          <label><input type="radio" name="kind" value="out"><span>Uscite</span></label>
+          <label><input type="radio" name="kind" value="in"><span>Entrate</span></label>
+        </fieldset>
+      </div>
+      <div class="tx-tools">
+        <input type="search" id="q" placeholder="Cerca luogo o categoria" aria-label="Cerca tra le operazioni" autocomplete="off">
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="table-wrap">
+        <table class="tx">
+          <thead><tr><th>Giorno</th><th>Luogo o fonte</th><th>Categoria</th><th class="num">Importo</th><th><span class="sr">Azioni</span></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p id="empty" class="empty" hidden></p>
+      <p id="tx-foot" class="tx-foot"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="add-title">
+      <div class="panel-head"><h2 id="add-title">Nuova operazione</h2><span class="aside">Più veloce dal bot: scrivi <code>12 bar</code></span></div>
+      <form id="add" class="add-form">
+        <fieldset class="seg">
+          <legend class="sr">Tipo</legend>
+          <label class="out"><input type="radio" name="type" value="out" checked><span>Uscita</span></label>
+          <label class="in"><input type="radio" name="type" value="in"><span>Entrata</span></label>
+        </fieldset>
+        <label class="f">Importo<input name="amount" inputmode="decimal" placeholder="12,50" required autocomplete="off"></label>
+        <label class="f"><span id="place-label">Dove</span><input name="description" placeholder="bar, benzina, Esselunga…" required maxlength="200" autocomplete="off"></label>
+        <label class="f">Categoria<input name="category" list="cat-list" placeholder="Automatica" maxlength="40" autocomplete="off"></label>
+        <datalist id="cat-list"></datalist>
+        <label class="f">Data<input name="date" type="date" required></label>
+        <button class="btn primary" type="submit">Aggiungi</button>
+      </form>
+      <p id="add-msg" class="add-msg" role="status"></p>
+    </section>
+
+    <div class="duo">
+      <section class="panel" aria-labelledby="months-title">
+        <div class="viz-head">
+          <div>
+            <h2 id="months-title">Ultimi 12 mesi</h2>
+            <p class="sub" id="months-sub"></p>
+          </div>
+          <button class="viewtoggle" type="button" data-view="months" aria-pressed="false">Vedi tabella</button>
+        </div>
+        <ul class="legend">
+          <li><i class="lk box in"></i>Entrate</li>
+          <li><i class="lk box out"></i>Uscite</li>
+          <li><i class="lk hair"></i>Media delle uscite</li>
+        </ul>
+        <div class="viz" id="months"></div>
+        <div class="viz-tbl" id="months-table" hidden></div>
+      </section>
+
+      <section class="panel" aria-labelledby="cal-title">
+        <div class="viz-head">
+          <div>
+            <h2 id="cal-title">Spesa giorno per giorno</h2>
+            <p class="sub" id="cal-sub"></p>
+          </div>
+          <button class="viewtoggle" type="button" data-view="cal" aria-pressed="false">Vedi tabella</button>
+        </div>
+        <div class="viz" id="cal"></div>
+        <div class="viz-tbl" id="cal-table" hidden></div>
+        <div class="heat-legend" id="cal-legend">
+          <span class="heat-scale">meno<span class="heat-scale"><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><i class="h5"></i></span>più</span>
+          <span><i class="dot-in" aria-hidden="true"></i>giorno con entrate</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="./entrate.js"></script>
+  <script type="module" src="./phone.js"></script>
+</body>
+</html>
